@@ -3,3 +3,4 @@ Type=Application
 Name=Date & Time
 Icon=preferences-system-time
 X-Lunox-Category=preferences
+X-Lunox-Ui=date-time.ui

@@ -112,13 +112,18 @@ fn open(module: &Module, pages: &Stack) {
     };
     let frame_builder = Builder::from_string(FRAME_UI);
     let frame: gtk4::Box = object(&frame_builder, "frame");
-    object::<StackSwitcher>(&frame_builder, "tabs").set_stack(Some(&root));
+    let tabs: StackSwitcher = object(&frame_builder, "tabs");
+    tabs.set_stack(Some(&root));
+    tabs.set_visible(root.pages().n_items() > 1);
     {
         let pages = pages.clone();
         object::<Button>(&frame_builder, "back").connect_clicked(move |_| pages.set_visible_child_name("home"));
     }
-    if module.id == "backgrounds" {
-        lunox_conf_backgrounds::setup(&builder);
+    match module.id.as_str() {
+        "backgrounds" => lunox_conf_backgrounds::setup(&builder),
+        "date-time" => lunox_conf_date_time::setup(&builder),
+        "effects" => lunox_conf_effects::setup(&builder),
+        _ => {}
     }
     root.set_vexpand(true);
     frame.append(&root);

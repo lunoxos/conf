@@ -6,3 +6,4 @@ autotests = false
 
 [dependencies]
 gtk4.workspace = true
+lunox-conf.workspace = true

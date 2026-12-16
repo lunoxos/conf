@@ -5,15 +5,18 @@ edition.workspace = true
 
 [workspace]
 resolver = "3"
-members = ["modules/backgrounds"]
+members = ["api", "modules/backgrounds", "modules/date-time", "modules/effects"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
-gtk4 = { version = "0.10", features = ["v4_8"] }
+gtk4 = { version = "0.10", features = ["v4_10"] }
+lunox-conf = { path = "api" }
 
 [dependencies]
 gtk4.workspace = true
 lunox-conf-backgrounds = { path = "modules/backgrounds" }
+lunox-conf-date-time = { path = "modules/date-time" }
+lunox-conf-effects = { path = "modules/effects" }

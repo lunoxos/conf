@@ -17,8 +17,6 @@ use std::{
 
 const EXIF_READ_LIMIT: u64 = 256 * 1024;
 const IMAGE_UI: &str = include_str!("image.ui");
-const WALLPAPER_SCHEMA: &str = "org.lunox.plugins.wallpaper";
-const COMPOSITOR_SCHEMA: &str = "org.lunox.compositor";
 const ASPECTS: [&str; 7] = ["zoom", "spanned", "stretched", "scaled", "centered", "mosaic", "none"];
 
 #[derive(Clone)]
@@ -48,10 +46,7 @@ pub fn setup(builder: &Builder) {
         return;
     };
 
-    let wallpaper = wallpaper_settings();
-    if wallpaper.is_none() {
-        eprintln!("luconf: the wallpaper plugin's schema {WALLPAPER_SCHEMA} is not installed");
-    }
+    let wallpaper = lunox_conf::plugin_settings("wallpaper");
 
     let factory = image_factory(metadata::load(&property_dirs()));
     let images = Images {
@@ -100,7 +95,7 @@ fn settings_tab(builder: &Builder, wallpaper: Option<&gio::Settings>, albums: &S
         let settings = settings.clone();
         albums.connect_selected_item_notify(move |albums| follow_album(&settings, albums));
     }
-    if let (Some(button), Some(compositor)) = (builder.object::<glib::Object>("background-color"), compositor_settings()) {
+    if let (Some(button), Some(compositor)) = (builder.object::<glib::Object>("background-color"), lunox_conf::system_settings("org.lunox.compositor")) {
         compositor
             .bind("fallback-color", &button, "rgba")
             .mapping(|variant, _| gdk::RGBA::parse(variant.str()?).ok().map(|color| color.to_value()))
@@ -118,14 +113,6 @@ fn follow_album(settings: &gio::Settings, albums: &SingleSelection) {
     {
         eprintln!("luconf: cannot set the slideshow folder: {error}");
     }
-}
-
-fn compositor_settings() -> Option<gio::Settings> {
-    let Some(schema) = gio::SettingsSchemaSource::default().and_then(|source| source.lookup(COMPOSITOR_SCHEMA, true)) else {
-        eprintln!("luconf: the compositor's schema {COMPOSITOR_SCHEMA} is not installed");
-        return None;
-    };
-    Some(gio::Settings::new_full(&schema, None::<&gio::SettingsBackend>, None))
 }
 
 fn hex_color(color: &gdk::RGBA) -> String {
@@ -200,17 +187,6 @@ fn property_dirs() -> Vec<PathBuf> {
         .chain(glib::system_data_dirs())
         .map(|dir| dir.join("gnome-background-properties"))
         .collect()
-}
-
-fn wallpaper_settings() -> Option<gio::Settings> {
-    let system = gio::SettingsSchemaSource::default();
-    let schema = std::iter::once(glib::user_data_dir())
-        .chain(glib::system_data_dirs())
-        .map(|dir| dir.join("lunox").join("plugins").join("wallpaper"))
-        .filter_map(|dir| gio::SettingsSchemaSource::from_directory(dir, system.as_ref(), false).ok())
-        .find_map(|source| source.lookup(WALLPAPER_SCHEMA, false))
-        .or_else(|| system.as_ref()?.lookup(WALLPAPER_SCHEMA, true))?;
-    Some(gio::Settings::new_full(&schema, None::<&gio::SettingsBackend>, None))
 }
 
 fn album_roots() -> gio::ListStore {

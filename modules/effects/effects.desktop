@@ -3,3 +3,4 @@ Type=Application
 Name=Effects
 Icon=preferences-desktop-effects
 X-Lunox-Category=appearance
+X-Lunox-Ui=effects.ui
