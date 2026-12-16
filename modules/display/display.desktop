@@ -3,3 +3,4 @@ Type=Application
 Name=Display
 Icon=preferences-desktop-display
 X-Lunox-Category=hardware
+X-Lunox-Ui=display.ui

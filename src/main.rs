@@ -122,6 +122,7 @@ fn open(module: &Module, pages: &Stack) {
     match module.id.as_str() {
         "backgrounds" => lunox_conf_backgrounds::setup(&builder),
         "date-time" => lunox_conf_date_time::setup(&builder),
+        "display" => lunox_conf_display::setup(&builder),
         "effects" => lunox_conf_effects::setup(&builder),
         _ => {}
     }

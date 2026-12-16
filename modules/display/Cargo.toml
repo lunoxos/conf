@@ -1,0 +1,11 @@
+[package]
+name = "lunox-conf-display"
+version.workspace = true
+edition.workspace = true
+autotests = false
+
+[dependencies]
+gtk4.workspace = true
+lunox-conf.workspace = true
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
