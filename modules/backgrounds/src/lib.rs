@@ -18,6 +18,8 @@ use std::{
 const EXIF_READ_LIMIT: u64 = 256 * 1024;
 const IMAGE_UI: &str = include_str!("image.ui");
 const WALLPAPER_SCHEMA: &str = "org.lunox.plugins.wallpaper";
+const COMPOSITOR_SCHEMA: &str = "org.lunox.compositor";
+const ASPECTS: [&str; 7] = ["zoom", "spanned", "stretched", "scaled", "centered", "mosaic", "none"];
 
 #[derive(Clone)]
 struct Grid {
@@ -63,8 +65,72 @@ pub fn setup(builder: &Builder) {
     let album_selection = SingleSelection::new(Some(album_roots()));
     albums.set_factory(Some(&album_factory()));
     albums.set_model(Some(&album_selection));
+    settings_tab(builder, images.wallpaper.as_ref(), &album_selection);
     show_album(&album_selection, &images);
     album_selection.connect_selected_item_notify(move |selection| show_album(selection, &images));
+}
+
+fn settings_tab(builder: &Builder, wallpaper: Option<&gio::Settings>, albums: &SingleSelection) {
+    if let Some(settings) = wallpaper {
+        if let Some(switch) = builder.object::<glib::Object>("slideshow") {
+            settings.bind("slideshow", &switch, "active").build();
+        }
+        if let Some(delay) = builder.object::<glib::Object>("delay") {
+            settings.bind("slideshow-delay", &delay, "value").build();
+        }
+        if let Some(random) = builder.object::<glib::Object>("random") {
+            settings.bind("slideshow-random", &random, "active").build();
+        }
+        if let Some(aspect) = builder.object::<glib::Object>("aspect") {
+            settings
+                .bind("wallpaper-mode", &aspect, "selected")
+                .mapping(|variant, _| {
+                    let mode = variant.str()?;
+                    ASPECTS.iter().position(|known| *known == mode).map(|index| (index as u32).to_value())
+                })
+                .set_mapping(|value, _| ASPECTS.get(value.get::<u32>().ok()? as usize).map(|mode| (*mode).to_variant()))
+                .build();
+        }
+        let source = albums.downgrade();
+        settings.connect_changed(Some("slideshow"), move |settings, _| {
+            if let Some(albums) = source.upgrade() {
+                follow_album(settings, &albums);
+            }
+        });
+        let settings = settings.clone();
+        albums.connect_selected_item_notify(move |albums| follow_album(&settings, albums));
+    }
+    if let (Some(button), Some(compositor)) = (builder.object::<glib::Object>("background-color"), compositor_settings()) {
+        compositor
+            .bind("fallback-color", &button, "rgba")
+            .mapping(|variant, _| gdk::RGBA::parse(variant.str()?).ok().map(|color| color.to_value()))
+            .set_mapping(|value, _| Some(hex_color(&value.get::<gdk::RGBA>().ok()?).to_variant()))
+            .build();
+    }
+}
+
+fn follow_album(settings: &gio::Settings, albums: &SingleSelection) {
+    if !settings.boolean("slideshow") {
+        return;
+    }
+    if let Some(folder) = selected_path(albums).and_then(|path| path.to_str().map(str::to_owned))
+        && let Err(error) = settings.set_string("slideshow-folder", &folder)
+    {
+        eprintln!("luconf: cannot set the slideshow folder: {error}");
+    }
+}
+
+fn compositor_settings() -> Option<gio::Settings> {
+    let Some(schema) = gio::SettingsSchemaSource::default().and_then(|source| source.lookup(COMPOSITOR_SCHEMA, true)) else {
+        eprintln!("luconf: the compositor's schema {COMPOSITOR_SCHEMA} is not installed");
+        return None;
+    };
+    Some(gio::Settings::new_full(&schema, None::<&gio::SettingsBackend>, None))
+}
+
+fn hex_color(color: &gdk::RGBA) -> String {
+    let channel = |value: f32| (value.clamp(0.0, 1.0) * 255.0).round() as u8;
+    format!("#{:02x}{:02x}{:02x}", channel(color.red()), channel(color.green()), channel(color.blue()))
 }
 
 fn grid(view: GridView, factory: &SignalListItemFactory, wallpaper: &Option<gio::Settings>) -> Grid {
