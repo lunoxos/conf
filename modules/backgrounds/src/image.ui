@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkBox" id="image">
+    <property name="orientation">vertical</property>
+    <property name="spacing">4</property>
+    <child>
+      <object class="GtkPicture" id="picture">
+        <property name="width-request">160</property>
+        <property name="height-request">100</property>
+        <property name="content-fit">cover</property>
+        <property name="can-shrink">true</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="name">
+        <property name="ellipsize">end</property>
+        <property name="max-width-chars">1</property>
+      </object>
+    </child>
+    <child>
+      <object class="GtkLabel" id="artist">
+        <property name="ellipsize">end</property>
+        <property name="max-width-chars">1</property>
+        <attributes>
+          <attribute name="style" value="italic"/>
+        </attributes>
+      </object>
+    </child>
+  </object>
+</interface>

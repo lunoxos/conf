@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkApplicationWindow" id="window">
+    <property name="title">System Settings</property>
+    <property name="default-width">960</property>
+    <property name="default-height">720</property>
+    <property name="titlebar">
+      <object class="GtkHeaderBar">
+        <child type="start">
+          <object class="GtkRevealer" id="search-revealer">
+            <property name="transition-type">crossfade</property>
+            <property name="transition-duration">200</property>
+            <property name="reveal-child">true</property>
+            <property name="child">
+              <object class="GtkSearchEntry" id="search">
+                <property name="placeholder-text">Search...</property>
+                <property name="width-chars">4</property>
+                <property name="max-width-chars">20</property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+    <property name="child">
+      <object class="GtkStack" id="pages">
+        <property name="transition-type">crossfade</property>
+        <child>
+          <object class="GtkStackPage">
+            <property name="name">home</property>
+            <property name="child">
+              <object class="GtkScrolledWindow">
+                <property name="hscrollbar-policy">never</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <property name="margin-top">12</property>
+                    <property name="margin-bottom">24</property>
+                    <child>
+                      <object class="GtkBox" id="sections">
+                        <property name="orientation">vertical</property>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </property>
+          </object>
+        </child>
+      </object>
+    </property>
+  </object>
+</interface>

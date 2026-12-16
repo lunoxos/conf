@@ -1,0 +1,19 @@
+[package]
+name = "luconf"
+version.workspace = true
+edition.workspace = true
+
+[workspace]
+resolver = "3"
+members = ["modules/backgrounds"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+gtk4 = { version = "0.10", features = ["v4_8"] }
+
+[dependencies]
+gtk4.workspace = true
+lunox-conf-backgrounds = { path = "modules/backgrounds" }

@@ -1,0 +1,8 @@
+[package]
+name = "lunox-conf-backgrounds"
+version.workspace = true
+edition.workspace = true
+autotests = false
+
+[dependencies]
+gtk4.workspace = true

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Backgrounds
+Icon=preferences-desktop-wallpaper
+X-Lunox-Category=appearance
+X-Lunox-Ui=backgrounds.ui

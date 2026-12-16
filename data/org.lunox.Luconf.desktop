@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=System Settings
+Icon=preferences-system
+Exec=luconf
+Terminal=false
+Categories=GTK;Settings;
+StartupNotify=true

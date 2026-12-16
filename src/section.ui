@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <object class="GtkSeparator" id="separator">
+    <property name="orientation">horizontal</property>
+    <property name="margin-top">12</property>
+    <property name="margin-bottom">12</property>
+  </object>
+  <object class="GtkBox" id="section">
+    <property name="orientation">vertical</property>
+    <property name="spacing">12</property>
+    <property name="margin-start">18</property>
+    <property name="margin-end">18</property>
+    <child>
+      <object class="GtkLabel" id="title">
+        <property name="xalign">0</property>
+        <property name="margin-start">6</property>
+        <attributes>
+          <attribute name="weight" value="bold"/>
+          <attribute name="scale" value="1.15"/>
+        </attributes>
+      </object>
+    </child>
+    <child>
+      <object class="GtkFlowBox" id="modules">
+        <property name="selection-mode">none</property>
+        <property name="homogeneous">true</property>
+        <property name="min-children-per-line">2</property>
+        <property name="max-children-per-line">8</property>
+        <property name="column-spacing">6</property>
+        <property name="row-spacing">6</property>
+        <property name="valign">start</property>
+      </object>
+    </child>
+  </object>
+</interface>
