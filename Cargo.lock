@@ -515,6 +515,7 @@ dependencies = [
  "lunox-conf-date-time",
  "lunox-conf-display",
  "lunox-conf-effects",
+ "lunox-conf-themes",
 ]
 
 [[package]]
@@ -554,6 +555,14 @@ dependencies = [
 
 [[package]]
 name = "lunox-conf-effects"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "lunox-conf",
+]
+
+[[package]]
+name = "lunox-conf-themes"
 version = "0.1.0"
 dependencies = [
  "gtk4",

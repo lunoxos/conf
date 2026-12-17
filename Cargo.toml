@@ -5,7 +5,7 @@ edition.workspace = true
 
 [workspace]
 resolver = "3"
-members = ["api", "modules/backgrounds", "modules/date-time", "modules/display", "modules/effects"]
+members = ["api", "modules/backgrounds", "modules/date-time", "modules/display", "modules/effects", "modules/themes"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,3 +21,4 @@ lunox-conf-backgrounds = { path = "modules/backgrounds" }
 lunox-conf-date-time = { path = "modules/date-time" }
 lunox-conf-display = { path = "modules/display" }
 lunox-conf-effects = { path = "modules/effects" }
+lunox-conf-themes = { path = "modules/themes" }

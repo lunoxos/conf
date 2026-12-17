@@ -3,3 +3,4 @@ Type=Application
 Name=Themes
 Icon=preferences-desktop-theme
 X-Lunox-Category=appearance
+X-Lunox-Ui=themes.ui

@@ -1,0 +1,9 @@
+[package]
+name = "lunox-conf-themes"
+version.workspace = true
+edition.workspace = true
+autotests = false
+
+[dependencies]
+gtk4.workspace = true
+lunox-conf.workspace = true

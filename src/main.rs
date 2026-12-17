@@ -124,6 +124,7 @@ fn open(module: &Module, pages: &Stack) {
         "date-time" => lunox_conf_date_time::setup(&builder),
         "display" => lunox_conf_display::setup(&builder),
         "effects" => lunox_conf_effects::setup(&builder),
+        "themes" => lunox_conf_themes::setup(&builder),
         _ => {}
     }
     root.set_vexpand(true);
