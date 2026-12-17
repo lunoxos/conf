@@ -6,6 +6,7 @@ autotests = false
 
 [dependencies]
 gtk4.workspace = true
+gtk4-layer-shell = "0.6"
 lunox-conf.workspace = true
 wayland-client = "0.31"
 wayland-protocols-wlr = { version = "0.3", features = ["client"] }

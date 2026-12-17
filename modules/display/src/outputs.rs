@@ -17,6 +17,8 @@ pub const ROTATIONS: [Transform; 4] = [Transform::Normal, Transform::_180, Trans
 pub const INTEGER_SCALES: [f64; 2] = [1.0, 2.0];
 pub const FRACTIONAL_SCALES: [f64; 6] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
+pub type Rect = (f64, f64, f64, f64);
+
 #[derive(Clone, Debug)]
 pub struct Mode {
     pub proxy: ZwlrOutputModeV1,
@@ -38,6 +40,7 @@ pub struct Head {
     pub enabled: bool,
     pub current_mode: Option<ZwlrOutputModeV1>,
     pub x: i32,
+    pub y: i32,
     pub transform: Transform,
     pub scale: f64,
 }
@@ -49,6 +52,7 @@ pub struct Pending {
     pub refresh: Option<i32>,
     pub transform: Transform,
     pub scale: f64,
+    pub position: (i32, i32),
 }
 
 impl Head {
@@ -64,6 +68,7 @@ impl Head {
             enabled: false,
             current_mode: None,
             x: 0,
+            y: 0,
             transform: Transform::Normal,
             scale: 1.0,
         }
@@ -97,6 +102,7 @@ impl Head {
             refresh: mode.map(|mode| mode.refresh),
             transform: self.transform,
             scale: self.scale,
+            position: (self.x, self.y),
         }
     }
 
@@ -108,6 +114,7 @@ impl Head {
             refresh: mode.map(|mode| mode.refresh),
             transform: Transform::Normal,
             scale: 1.0,
+            position: (0, 0),
         }
     }
 
@@ -165,17 +172,93 @@ pub fn logical_size(pending: &Pending) -> (f64, f64) {
     (f64::from(width) / scale, f64::from(height) / scale)
 }
 
-pub fn preview(monitors: &[(bool, i32, (f64, f64))]) -> Vec<(f64, f64, f64, f64)> {
-    let mut order: Vec<usize> = (0..monitors.len()).collect();
-    order.sort_by_key(|&index| (!monitors[index].0, monitors[index].1, index));
-    let mut rects = vec![(0.0, 0.0, 0.0, 0.0); monitors.len()];
-    let mut x = 0.0;
-    for index in order {
-        let (width, height) = monitors[index].2;
-        rects[index] = (x, 0.0, width, height);
-        x += width;
+pub fn preview(monitors: &[(bool, (i32, i32), (f64, f64))]) -> Vec<Rect> {
+    let enabled: Vec<Rect> = monitors
+        .iter()
+        .filter(|monitor| monitor.0)
+        .map(|&(_, (x, y), (width, height))| (f64::from(x), f64::from(y), width, height))
+        .collect();
+    let mut right = enabled.iter().map(|rect| rect.0 + rect.2).fold(0.0, f64::max);
+    let top = enabled.iter().map(|rect| rect.1).reduce(f64::min).unwrap_or(0.0);
+    monitors
+        .iter()
+        .map(|&(enabled, (x, y), (width, height))| {
+            if enabled {
+                return (f64::from(x), f64::from(y), width, height);
+            }
+            let rect = (right, top, width, height);
+            right += width;
+            rect
+        })
+        .collect()
+}
+
+pub fn row(sizes: &[(f64, f64)]) -> Vec<(i32, i32)> {
+    let mut x: f64 = 0.0;
+    sizes
+        .iter()
+        .map(|(width, _)| {
+            let position = (x.round() as i32, 0);
+            x += width;
+            position
+        })
+        .collect()
+}
+
+fn overlaps(a: Rect, b: Rect) -> bool {
+    a.0 < b.0 + b.2 && b.0 < a.0 + a.2 && a.1 < b.1 + b.3 && b.1 < a.1 + a.3
+}
+
+fn touches(a: Rect, b: Rect) -> bool {
+    let side = (a.0 + a.2 == b.0 || b.0 + b.2 == a.0) && a.1 < b.1 + b.3 && b.1 < a.1 + a.3;
+    let stacked = (a.1 + a.3 == b.1 || b.1 + b.3 == a.1) && a.0 < b.0 + b.2 && b.0 < a.0 + a.2;
+    side || stacked
+}
+
+pub fn needs_snap(moving: Rect, others: &[Rect]) -> bool {
+    !others.is_empty()
+        && (others.iter().any(|&other| overlaps(moving, other)) || !others.iter().any(|&other| touches(moving, other)))
+}
+
+fn edge(value: f64, targets: [f64; 2], threshold: f64) -> f64 {
+    targets
+        .into_iter()
+        .filter(|target| (target - value).abs() <= threshold)
+        .min_by(|a, b| (a - value).abs().total_cmp(&(b - value).abs()))
+        .unwrap_or(value)
+}
+
+pub fn snap(moving: Rect, others: &[Rect], threshold: f64) -> (f64, f64) {
+    let (x, y, width, height) = moving;
+    let mut best: Option<((f64, f64), f64)> = None;
+    for &(other_x, other_y, other_width, other_height) in others {
+        let beside = edge(
+            y.clamp(other_y - height + 1.0, other_y + other_height - 1.0),
+            [other_y, other_y + other_height - height],
+            threshold,
+        );
+        let stacked = edge(
+            x.clamp(other_x - width + 1.0, other_x + other_width - 1.0),
+            [other_x, other_x + other_width - width],
+            threshold,
+        );
+        for candidate in [
+            (other_x + other_width, beside),
+            (other_x - width, beside),
+            (stacked, other_y + other_height),
+            (stacked, other_y - height),
+        ] {
+            let placed = (candidate.0.round(), candidate.1.round(), width, height);
+            if others.iter().any(|&other| overlaps(placed, other)) {
+                continue;
+            }
+            let distance = (placed.0 - x).powi(2) + (placed.1 - y).powi(2);
+            if best.is_none_or(|(_, shortest)| distance < shortest) {
+                best = Some(((placed.0, placed.1), distance));
+            }
+        }
     }
-    rects
+    best.map_or((x, y), |(position, _)| position)
 }
 
 #[derive(Default)]
@@ -245,6 +328,7 @@ impl Client {
             if let Some(mode) = head.mode_for(pending) {
                 configured.set_mode(&mode.proxy);
             }
+            configured.set_position(pending.position.0, pending.position.1);
             configured.set_transform(pending.transform);
             configured.set_scale(pending.scale);
         }
@@ -323,7 +407,7 @@ impl Dispatch<ZwlrOutputHeadV1, ()> for Outputs {
             }),
             zwlr_output_head_v1::Event::Enabled { enabled } => head.enabled = enabled != 0,
             zwlr_output_head_v1::Event::CurrentMode { mode } => head.current_mode = Some(mode),
-            zwlr_output_head_v1::Event::Position { x, .. } => head.x = x,
+            zwlr_output_head_v1::Event::Position { x, y } => (head.x, head.y) = (x, y),
             zwlr_output_head_v1::Event::Transform { transform } => {
                 if let WEnum::Value(transform) = transform {
                     head.transform = transform;
