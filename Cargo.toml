@@ -5,7 +5,7 @@ edition.workspace = true
 
 [workspace]
 resolver = "3"
-members = ["api", "modules/backgrounds", "modules/date-time", "modules/display", "modules/effects", "modules/themes"]
+members = ["api", "modules/audio", "modules/backgrounds", "modules/date-time", "modules/display", "modules/effects", "modules/themes"]
 
 [workspace.package]
 version = "0.1.0"
@@ -17,6 +17,7 @@ lunox-conf = { path = "api" }
 
 [dependencies]
 gtk4.workspace = true
+lunox-conf-audio = { path = "modules/audio" }
 lunox-conf-backgrounds = { path = "modules/backgrounds" }
 lunox-conf-date-time = { path = "modules/date-time" }
 lunox-conf-display = { path = "modules/display" }

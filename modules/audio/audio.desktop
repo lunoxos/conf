@@ -3,3 +3,4 @@ Type=Application
 Name=Audio
 Icon=multimedia-volume-control
 X-Lunox-Category=hardware
+X-Lunox-Ui=audio.ui

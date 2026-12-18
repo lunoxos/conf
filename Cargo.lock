@@ -511,6 +511,7 @@ name = "luconf"
 version = "0.1.0"
 dependencies = [
  "gtk4",
+ "lunox-conf-audio",
  "lunox-conf-backgrounds",
  "lunox-conf-date-time",
  "lunox-conf-display",
@@ -523,6 +524,14 @@ name = "lunox-conf"
 version = "0.1.0"
 dependencies = [
  "gtk4",
+]
+
+[[package]]
+name = "lunox-conf-audio"
+version = "0.1.0"
+dependencies = [
+ "gtk4",
+ "serde_json",
 ]
 
 [[package]]

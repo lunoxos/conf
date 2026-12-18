@@ -5,21 +5,82 @@
     <property name="default-width">960</property>
     <property name="default-height">720</property>
     <property name="titlebar">
-      <object class="GtkHeaderBar">
+      <object class="GtkHeaderBar" id="header">
         <child type="start">
-          <object class="GtkRevealer" id="search-revealer">
-            <property name="transition-type">crossfade</property>
-            <property name="transition-duration">200</property>
-            <property name="reveal-child">true</property>
+          <object class="GtkOverlay">
             <property name="child">
-              <object class="GtkSearchEntry" id="search">
-                <property name="placeholder-text">Search...</property>
-                <property name="width-chars">4</property>
-                <property name="max-width-chars">20</property>
+              <object class="GtkRevealer" id="search-revealer">
+                <property name="transition-type">crossfade</property>
+                <property name="transition-duration">200</property>
+                <property name="reveal-child">true</property>
+                <property name="child">
+                  <object class="GtkSearchEntry" id="search">
+                    <property name="placeholder-text">Search...</property>
+                    <property name="width-chars">4</property>
+                    <property name="max-width-chars">20</property>
+                  </object>
+                </property>
               </object>
             </property>
+            <child type="overlay">
+              <object class="GtkRevealer" id="back-revealer">
+                <property name="transition-type">crossfade</property>
+                <property name="transition-duration">200</property>
+                <property name="halign">start</property>
+                <property name="valign">center</property>
+                <property name="child">
+                  <object class="GtkButton" id="back">
+                    <property name="icon-name">go-previous-symbolic</property>
+                  </object>
+                </property>
+              </object>
+            </child>
           </object>
         </child>
+        <property name="title-widget">
+          <object class="GtkOverlay" id="title">
+            <property name="child">
+              <object class="GtkRevealer" id="home-title">
+                <property name="transition-type">crossfade</property>
+                <property name="transition-duration">200</property>
+                <property name="reveal-child">true</property>
+                <property name="child">
+                  <object class="GtkLabel" id="home-title-label">
+                    <style>
+                      <class name="title"/>
+                    </style>
+                  </object>
+                </property>
+              </object>
+            </property>
+            <child type="overlay">
+              <object class="GtkRevealer" id="page-title">
+                <property name="transition-type">crossfade</property>
+                <property name="transition-duration">200</property>
+                <property name="halign">center</property>
+                <property name="valign">center</property>
+                <property name="child">
+                  <object class="GtkLabel" id="page-title-label">
+                    <style>
+                      <class name="title"/>
+                    </style>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child type="overlay">
+              <object class="GtkRevealer" id="tab-bar">
+                <property name="transition-type">crossfade</property>
+                <property name="transition-duration">200</property>
+                <property name="halign">center</property>
+                <property name="valign">center</property>
+                <property name="child">
+                  <object class="GtkStackSwitcher" id="tabs"/>
+                </property>
+              </object>
+            </child>
+          </object>
+        </property>
       </object>
     </property>
     <property name="child">
